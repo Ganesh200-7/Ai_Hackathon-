@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(16% 0.005 270);
+  --foreground: oklch(97% 0.005 270);
+  --card: oklch(20% 0.006 270);
+  --card-foreground: oklch(97% 0.005 270);
+  --popover: oklch(20% 0.006 270);
+  --popover-foreground: oklch(97% 0.005 270);
+  --primary: oklch(78% 0.16 150);
+  --primary-foreground: oklch(18% 0.02 150);
+  --secondary: oklch(26% 0.008 270);
+  --secondary-foreground: oklch(97% 0.005 270);
+  --muted: oklch(24% 0.006 270);
+  --muted-foreground: oklch(68% 0.01 270);
+  --accent: oklch(72% 0.17 290);
+  --accent-foreground: oklch(16% 0.005 270);
+  --destructive: oklch(65% 0.18 30);
+  --destructive-foreground: oklch(98% 0 0);
+  --success: oklch(78% 0.16 150);
+  --warning: oklch(82% 0.16 80);
+  --info: oklch(72% 0.14 230);
+  --border: oklch(28% 0.008 270);
+  --input: oklch(26% 0.008 270);
+  --ring: oklch(78% 0.16 150);
+  --chart-1: oklch(78% 0.16 150);
+  --chart-2: oklch(72% 0.17 290);
+  --chart-3: oklch(82% 0.16 80);
+  --chart-4: oklch(72% 0.14 230);
+  --chart-5: oklch(75% 0.18 340);
+  --sidebar: oklch(14% 0.005 270);
+  --sidebar-foreground: oklch(92% 0.005 270);
+  --sidebar-primary: oklch(78% 0.16 150);
+  --sidebar-primary-foreground: oklch(16% 0.02 150);
+  --sidebar-accent: oklch(22% 0.008 270);
+  --sidebar-accent-foreground: oklch(97% 0.005 270);
+  --sidebar-border: oklch(24% 0.008 270);
+  --sidebar-ring: oklch(78% 0.16 150);
+  --brand-50: oklch(24% 0.04 150);
+  --brand-100: oklch(28% 0.06 150);
+  --brand-200: oklch(38% 0.09 150);
+  --gradient-primary: linear-gradient(135deg, oklch(78% 0.16 150), oklch(72% 0.17 290));
+  --gradient-accent: linear-gradient(135deg, oklch(72% 0.17 290), oklch(75% 0.18 340));
+  --gradient-warm: linear-gradient(135deg, oklch(82% 0.16 80), oklch(75% 0.18 340));
+  --gradient-cool: linear-gradient(135deg, oklch(72% 0.14 230), oklch(72% 0.17 290));
+  --gradient-surface: linear-gradient(180deg, oklch(22% 0.006 270), oklch(18% 0.006 270));
+  --shadow-glow: 0 0 60px -10px oklch(78% 0.16 150 / 0.35);
+  --shadow-card: 0 1px 0 0 oklch(100% 0 0 / 0.04) inset, 0 8px 24px -12px oklch(0% 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+html.light {
+  --background: oklch(98.5% 0.003 270);
+  --foreground: oklch(18% 0.01 270);
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(18% 0.01 270);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(18% 0.01 270);
+  --primary: oklch(54% 0.15 150);
+  --primary-foreground: oklch(99% 0 0);
+  --secondary: oklch(95% 0.005 270);
+  --secondary-foreground: oklch(18% 0.01 270);
+  --muted: oklch(95% 0.005 270);
+  --muted-foreground: oklch(45% 0.01 270);
+  --accent: oklch(58% 0.16 290);
+  --accent-foreground: oklch(99% 0 0);
+  --destructive: oklch(56% 0.18 28);
+  --destructive-foreground: oklch(99% 0 0);
+  --success: oklch(54% 0.15 150);
+  --warning: oklch(64% 0.16 70);
+  --info: oklch(56% 0.14 230);
+  --border: oklch(91% 0.005 270);
+  --input: oklch(93% 0.005 270);
+  --ring: oklch(54% 0.15 150);
+  --sidebar: oklch(97% 0.004 270);
+  --sidebar-foreground: oklch(22% 0.01 270);
+  --sidebar-primary: oklch(54% 0.15 150);
+  --sidebar-primary-foreground: oklch(99% 0 0);
+  --sidebar-accent: oklch(92% 0.006 270);
+  --sidebar-accent-foreground: oklch(18% 0.01 270);
+  --sidebar-border: oklch(90% 0.005 270);
+  --sidebar-ring: oklch(54% 0.15 150);
+  --brand-50: oklch(95% 0.03 150);
+  --brand-100: oklch(90% 0.05 150);
+  --brand-200: oklch(82% 0.08 150);
+  --gradient-surface: linear-gradient(180deg, oklch(100% 0 0), oklch(98% 0.003 270));
+  --shadow-glow: 0 0 40px -10px oklch(54% 0.15 150 / 0.25);
+  --shadow-card: 0 1px 0 0 oklch(100% 0 0 / 0.7) inset, 0 4px 16px -8px oklch(18% 0.01 270 / 0.12);
+  color-scheme: light;
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans, "Inter", "Noto Sans Telugu", system-ui, sans-serif);
+    font-feature-settings: "cv11", "ss01", "ss03";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Space Grotesk", "Inter", "Noto Sans Telugu", system-ui, sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll-x-smooth {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Syntax2Code Design System Utilities */
+.surface-card {
+  background: var(--gradient-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hover-lift:hover {
+  border-color: color-mix(in srgb, var(--primary) 42%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65), 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.gradient-text {
+  background: var(--gradient-primary);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+}
+
+/* Semantic translucent surfaces that adapt cleanly to dark & light modes */
+.tone-primary {
+  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 34%, transparent);
+}
+
+.tone-success {
+  background-color: color-mix(in srgb, var(--success) 12%, transparent);
+  border-color: color-mix(in srgb, var(--success) 32%, transparent);
+}
+
+.tone-warning {
+  background-color: color-mix(in srgb, var(--warning) 12%, transparent);
+  border-color: color-mix(in srgb, var(--warning) 34%, transparent);
+}
+
+.tone-danger {
+  background-color: color-mix(in srgb, var(--destructive) 12%, transparent);
+  border-color: color-mix(in srgb, var(--destructive) 34%, transparent);
+}
+
+.tone-info {
+  background-color: color-mix(in srgb, var(--info) 12%, transparent);
+  border-color: color-mix(in srgb, var(--info) 32%, transparent);
+}
+
+.tone-accent {
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--muted) 25%, var(--secondary) 50%, var(--muted) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}

@@ -1,0 +1,52 @@
+# Environment & secrets
+.env
+.env.*
+*.env.local
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Private credentials and local configuration
+.vscode/
+.idea/
+secrets/
+private/
+credentials/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Data & artifacts generated locally
+backend/data/
+data/
+*.csv
+*.xlsx
+*.xls
+*.db
+*.sqlite
+*.sqlite3
+backend/data/mandi_mitra.db
+backend/data/raw/weather/*.json
+backend/data/processed/*.parquet
+backend/data/processed/*.csv
+backend/reports/
+*.tsbuildinfo
+
+# Node & Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
