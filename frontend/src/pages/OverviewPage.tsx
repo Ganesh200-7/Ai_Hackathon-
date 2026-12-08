@@ -63,7 +63,7 @@ export function OverviewPage() {
     setMarket,
     stateMarkets,
     availableCropsForMarket,
-  } = useMarketSelection("Tomato", "Kurnool", "Andhra Pradesh");
+  } = useMarketSelection("Onion", "Kurnool", "Andhra Pradesh");
 
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [comparisons, setComparisons] = useState<MandiComparisonItem[]>([]);
@@ -257,7 +257,9 @@ export function OverviewPage() {
                   </>
                 ) : (
                   <p className="text-xs font-semibold text-warning pt-1">
-                    Not enough historical data to estimate future prices safely.
+                    {forecast?.actual_observations
+                      ? `Only ${forecast.actual_observations} recorded days available (60+ needed for safe 2-week forecasting).`
+                      : "Not enough historical data to estimate future prices safely."}
                   </p>
                 )}
               </CardContent>

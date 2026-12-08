@@ -183,6 +183,10 @@ def generate_forecasts_for_pair(
             }
         horizons_out[str(h)] = res
 
+    # Build clean historical series for frontend chart overlay (last 90 days) even on partial histories
+    hist_tail = sub.tail(90)[["arrival_date", "min_price", "max_price", "modal_price", "arrival_quantity", "is_imputed", "is_outlier"]]
+    history_points = hist_tail.replace({float("nan"): None}).to_dict(orient="records")
+
     valid_14 = horizons_out.get("14", {})
     if valid_14.get("status") != "OK":
         return {
@@ -197,11 +201,8 @@ def generate_forecasts_for_pair(
             "source_name": source_name,
             "horizons": horizons_out,
             "overall_confidence": valid_14.get("confidence", {"level": "UNAVAILABLE", "score": 0, "reasons": []}),
+            "history": history_points,
         }
-
-    # Build clean historical series for frontend chart overlay (last 90 days)
-    hist_tail = sub.tail(90)[["arrival_date", "min_price", "max_price", "modal_price", "arrival_quantity", "is_imputed", "is_outlier"]]
-    history_points = hist_tail.replace({float("nan"): None}).to_dict(orient="records")
 
     return {
         "crop": crop,

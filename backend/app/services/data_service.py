@@ -84,6 +84,9 @@ CROP_CANONICAL_MAP = {
     "paddy": "Paddy",
     "paddy(dhan)": "Paddy",
     "paddy(dhan)(common)": "Paddy",
+    "paddy(dhan)(basmati)": "Paddy",
+    "paddy(common)": "Paddy",
+    "paddy(fine/superfine/grade a)": "Paddy",
     "paddy common": "Paddy",
     "potato": "Potato",
     "potatoes": "Potato",
@@ -113,6 +116,8 @@ def standardize_crop_name(raw_name: Any) -> str:
         return "Fresh Green Chilli"
     if "dry" in low and "chilli" in low:
         return "Dry Chilli"
+    if "paddy" in low:
+        return "Paddy"
     return cleaned.title()
 
 
@@ -136,6 +141,10 @@ def standardize_market_name(raw_name: Any) -> str:
             cleaned = " ".join(parts)
     if cleaned.lower() == "nasik":
         cleaned = "Nashik"
+    if cleaned.lower() == "madanapalli":
+        cleaned = "Madanapalle"
+    if cleaned.lower().startswith("atmakur ("):
+        cleaned = "Atmakur"
     return cleaned.title()
 
 
@@ -456,7 +465,7 @@ def run_cleaning_pipeline(
                 except Exception:
                     pass
 
-    # Also load local user-provided mandi_prices.csv in project root when running full pipeline
+    # Also load local user-provided mandi_prices.csv and historical data.gov.in CSVs in project root
     if include_sample_fallback:
         root_prices = PROJECT_ROOT / "mandi_prices.csv"
         if root_prices.exists():
@@ -468,8 +477,24 @@ def run_cleaning_pipeline(
             except Exception:
                 pass
 
+        core_crops = {"Tomato", "Onion", "Potato", "Groundnut", "Dry Chilli", "Fresh Green Chilli", "Paddy"}
+        for hist_path in sorted(PROJECT_ROOT.glob("35985678-*.csv")):
+            try:
+                hdf = pd.read_csv(hist_path)
+                hdf_std, _ = standardize_columns(hdf)
+                hdf_std["commodity"] = hdf_std["commodity"].apply(standardize_crop_name)
+                hdf_std = hdf_std[hdf_std["commodity"].isin(core_crops)].copy()
+                hdf_std["arrival_date"] = _parse_dates_flexible(hdf_std["arrival_date"])
+                hdf_std = hdf_std[hdf_std["arrival_date"].notna() & (hdf_std["arrival_date"] >= "2022-01-01")].copy()
+                if not hdf_std.empty:
+                    hdf_std["source_type"] = "DOWNLOADED_SOURCE_DATA"
+                    hdf_std["source_name"] = "data.gov.in Historical Dataset (35985678)"
+                    frames.append(hdf_std)
+            except Exception:
+                pass
+
     # Count non-simulated observations per (state, market, commodity) so 1-day live snapshots enrich history
-    # rather than suppressing historical fallback before any market in (state, commodity) has >= 60 real obs.
+    # rather than suppressing historical fallback before a market-crop series has >= 60 real obs.
     real_triple_counts: Dict[Tuple[str, str, str], int] = {}
     for f in frames:
         if f.empty:
@@ -485,20 +510,24 @@ def run_cleaning_pipeline(
                 tkey = (st_val.strip().lower(), mkt_val.strip().lower(), com_val.strip().lower())
                 real_triple_counts[tkey] = real_triple_counts.get(tkey, 0) + 1
 
-    covered_pairs: set = {(st, com) for (st, _mkt, com), cnt in real_triple_counts.items() if cnt >= 60}
-    has_ap_real = any(st == "andhra pradesh" for st, _ in covered_pairs)
-    # Load clearly-labelled AP pilot fallback ONLY for uncovered states/crops lacking >=60 real obs
-    if include_sample_fallback and (not frames or not has_ap_real):
+    covered_triples: set = {tkey for tkey, cnt in real_triple_counts.items() if cnt >= 60}
+    # Load clearly-labelled AP pilot fallback ONLY for uncovered (state, market, commodity) triples lacking >=60 real obs
+    if include_sample_fallback:
         sample_path = SAMPLE_DIR / "sample_mandi_prices.csv"
         if not sample_path.exists():
             sample_df = generate_sample_dataset(sample_path)
         else:
             sample_df = pd.read_csv(sample_path)
-        if not sample_df.empty and covered_pairs:
+        if not sample_df.empty and covered_triples:
             sample_std, _ = standardize_columns(sample_df)
             keep_mask = [
-                (str(st).strip().lower(), standardize_crop_name(com).strip().lower()) not in covered_pairs
-                for st, com in zip(sample_std["state"], sample_std["commodity"])
+                (
+                    str(st).strip().lower(),
+                    standardize_market_name(mkt).strip().lower(),
+                    standardize_crop_name(com).strip().lower(),
+                )
+                not in covered_triples
+                for st, mkt, com in zip(sample_std["state"], sample_std["market"], sample_std["commodity"])
             ]
             sample_df = sample_df.loc[keep_mask].copy()
         if not sample_df.empty:

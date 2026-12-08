@@ -139,6 +139,16 @@ def get_market_filters() -> Dict[str, Any]:
     df = load_cleaned_market_data()
     if df.empty:
         return {"states": [], "districts": [], "commodities": [], "markets": [], "date_range": {}}
+
+    actual = df[~df["is_imputed"].astype(bool)] if "is_imputed" in df.columns else df
+    pair_counts = actual.groupby(["market", "commodity"]).size()
+    established_pairs = set(pair_counts[pair_counts >= 10].index.tolist())
+    if established_pairs:
+        mask = [(m, c) in established_pairs for m, c in zip(df["market"], df["commodity"])]
+        filtered = df.loc[mask]
+        if not filtered.empty:
+            df = filtered
+
     return {
         "states": sorted(df["state"].dropna().unique().tolist()),
         "districts": sorted(df["district"].dropna().unique().tolist()),
